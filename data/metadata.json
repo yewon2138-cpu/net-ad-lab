@@ -1,0 +1,31 @@
+{
+  "exported_at": "2026-11-28T21:44:09",
+  "source_run": "run_full_20261128_210843",
+  "n_flows": 250,
+  "n_packets": 2700,
+  "packets_dropped_unmatched": 0,
+  "original_environment": {
+    "created": "2026-11-28T21:12:01",
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "program": "netad (비지도학습 기반 네트워크 패킷 이상 탐지) v1.0",
+    "tshark_version": "TShark (Wireshark) 4.6.10 (v4.6.10-0-geac916f07299).",
+    "capture_filter": "tcp port 50007 or tcp port 50099",
+    "mode": "full",
+    "total_trials": 250
+  },
+  "removed_fields": [
+    "IP 주소",
+    "포트 번호",
+    "tcp.stream 번호",
+    "절대 캡처 시각",
+    "tshark 경로",
+    "캡처 인터페이스 장치명",
+    "오류 메시지 원문",
+    "원본 PCAPNG"
+  ]
+}

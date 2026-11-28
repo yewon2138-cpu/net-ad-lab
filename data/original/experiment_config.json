@@ -1,0 +1,159 @@
+{
+  "settings": {
+    "CAPTURE_START_WAIT": 15.0,
+    "CAPTURE_TAIL_WAIT": 2.0,
+    "CLIENT_TIMEOUT": 5.0,
+    "CLOSED_PORT": 50099,
+    "DELAY_EXTRA_MAX": 1.2,
+    "DELAY_EXTRA_MIN": 0.4,
+    "GROUPS_FULL": [
+      [
+        "TRAIN",
+        "normal",
+        100,
+        "train"
+      ],
+      [
+        "A_normal",
+        "normal",
+        50,
+        "eval"
+      ],
+      [
+        "B_fail",
+        "fail",
+        50,
+        "eval"
+      ],
+      [
+        "C_delay",
+        "delay",
+        50,
+        "eval"
+      ]
+    ],
+    "GROUPS_QUICK": [
+      [
+        "TRAIN",
+        "normal",
+        20,
+        "train"
+      ],
+      [
+        "A_normal",
+        "normal",
+        5,
+        "eval"
+      ],
+      [
+        "B_fail",
+        "fail",
+        5,
+        "eval"
+      ],
+      [
+        "C_delay",
+        "delay",
+        5,
+        "eval"
+      ]
+    ],
+    "HOST": "127.0.0.1",
+    "IFOREST_PARAMS": {
+      "n_estimators": 100,
+      "random_state": 42,
+      "contamination": "auto"
+    },
+    "INTER_TRIAL_MAX": 0.2,
+    "INTER_TRIAL_MIN": 0.05,
+    "MODEL_FEATURES": [
+      "pkt_count",
+      "mean_pkt_len",
+      "std_pkt_len",
+      "duration",
+      "mean_iat",
+      "max_iat",
+      "syn_ratio",
+      "ack_ratio",
+      "rst_ratio",
+      "fin_ratio",
+      "retrans_ratio",
+      "total_payload",
+      "payload_pkt_ratio"
+    ],
+    "NORMAL_PROC_MAX": 0.03,
+    "NORMAL_PROC_MIN": 0.005,
+    "RANDOM_SEED": 42,
+    "RATIONALE": {
+      "HOST": "외부 서버/다른 컴퓨터 없이 localhost 에서만 실험한다는 조건.",
+      "SERVER_PORT/CLOSED_PORT": "50000번대는 잘 쓰이지 않는 포트. CLOSED_PORT 는 실험 전에 실제로 닫혀 있는지 자동 확인한다.",
+      "REQUEST_SIZE/RESPONSE_SIZE": "작은 API 요청/응답 수준(256B/1KB). 정상과 지연 집단이 동일 크기를 써야 차이가 '시간'에서만 생긴다.",
+      "NORMAL_PROC": "정상 상황에서도 서버 처리 시간은 매번 다르다. 가벼운 API 서버의 처리 시간 수준(수~수십 ms)을 균등분포 5~30ms 로 흉내냈다.",
+      "DELAY_EXTRA": "C집단은 서버 애플리케이션이 응답 전 400~1200ms 를 추가로 대기(time.sleep)한다. 정상 처리시간의 10배 이상이라 '느림'이 명확하고, 1초 안팎은 사용자가 지연을 체감하는 수준이다. 클라이언트 타임아웃(5초)보다 훨씬 작아 연결 실패가 아닌 '느린 성공'이 된다. 이는 네트워크 전송 지연이나 패킷 손실이 아니라 '서비스(애플리케이션) 처리 지연'이다.",
+      "INTER_TRIAL": "연결 사이 50~200ms 간격을 두어 각 연결을 독립된 실험 단위로 만든다(포트 재사용·겹침 방지).",
+      "CLIENT_TIMEOUT": "지연 최대값(1.2s)의 4배 이상. 지연 통신이 타임아웃으로 실패하지 않게 한다.",
+      "FAIL_METHOD": "B집단은 서비스가 실행되지 않은 CLOSED_PORT 로 connect() 한다. 운영체제가 RST 로 거부한다(Windows 는 거부 후 SYN 을 몇 번 더 재시도하는 특성이 있어 약 2초가 걸릴 수 있음).",
+      "DELAY_CONTROL": "지연 여부는 요청 내용으로 알리지 않고 실험 제어 코드가 서버의 모드 변수를 바꿔 결정한다. 따라서 정상/지연의 요청 바이트는 완전히 같다.",
+      "RANDOM_SEED": "난수 시드를 고정해 같은 설정으로 다시 실행하면 같은 지연값 순서가 나온다.",
+      "IFOREST_PARAMS": "과제 조건: n_estimators=100, random_state=42, contamination='auto'. 평가 결과를 본 뒤 바꾸지 않는다.",
+      "SUPPLEMENTARY_TRAIN_PERCENTILE": "contamination='auto' 는 점수 기준(offset=-0.5)을 원 논문 값으로 고정한다. 정상 통신이 거의 똑같은 모양이면 정상 점수들이 이 기준 근처에 몰려 정상도 많이 이상으로 판정될 수 있다(개발 환경 시험에서 관찰됨). 그래서 주 결과는 그대로 두고, 학습 데이터만으로 정한 임계값(학습 점수 하위 5%)을 '보조 결과'로 함께 보고한다. 평가 데이터를 보고 정한 값이 아니며 평가 라벨을 쓰지 않는다.",
+      "CAPTURE_TAIL_WAIT": "마지막 연결의 FIN/ACK 패킷이 캡처되기 전에 캡처가 끝나지 않도록 2초 대기.",
+      "FIELD_ip.src/ip.dst": "흐름이 127.0.0.1 끼리의 통신인지 기록·검증용. 모델 특징에는 쓰지 않는다.",
+      "FIELD_tcp.flags.push": "데이터를 실은 세그먼트를 Wireshark 에서 확인하기 쉽게 하려고 추가. 모델 특징에는 쓰지 않는다.",
+      "FEATURE_max_iat": "서비스 응답 지연은 '요청 후 응답까지 한 번의 긴 공백'으로 나타나므로, 평균 간격보다 최대 간격이 이를 더 직접 보여준다.",
+      "FEATURE_payload": "TCP 페이로드 관련 특징으로 총 페이로드 바이트, 페이로드가 있는 패킷 비율을 사용.",
+      "EXCLUDED_FROM_MODEL": "집단명, 정답 라벨, 실험 번호, tcp.stream 번호, IP, 포트, 서버 측 지연 설정값은 정답을 간접 노출하므로 모델 입력에서 제외. ack_rtt 평균과 서버 응답 대기시간은 트러블슈팅 규칙과 통계에만 사용."
+    },
+    "REQUEST_SIZE": 256,
+    "RESPONSE_SIZE": 1024,
+    "SERVER_PORT": 50007,
+    "SUPPLEMENTARY_TRAIN_PERCENTILE": 5,
+    "TSHARK_FIELDS": [
+      "frame.number",
+      "frame.time_relative",
+      "frame.len",
+      "ip.src",
+      "ip.dst",
+      "tcp.stream",
+      "tcp.srcport",
+      "tcp.dstport",
+      "tcp.len",
+      "tcp.flags.syn",
+      "tcp.flags.ack",
+      "tcp.flags.reset",
+      "tcp.flags.fin",
+      "tcp.flags.push",
+      "tcp.analysis.retransmission",
+      "tcp.analysis.ack_rtt"
+    ]
+  },
+  "rationale": {
+    "HOST": "외부 서버/다른 컴퓨터 없이 localhost 에서만 실험한다는 조건.",
+    "SERVER_PORT/CLOSED_PORT": "50000번대는 잘 쓰이지 않는 포트. CLOSED_PORT 는 실험 전에 실제로 닫혀 있는지 자동 확인한다.",
+    "REQUEST_SIZE/RESPONSE_SIZE": "작은 API 요청/응답 수준(256B/1KB). 정상과 지연 집단이 동일 크기를 써야 차이가 '시간'에서만 생긴다.",
+    "NORMAL_PROC": "정상 상황에서도 서버 처리 시간은 매번 다르다. 가벼운 API 서버의 처리 시간 수준(수~수십 ms)을 균등분포 5~30ms 로 흉내냈다.",
+    "DELAY_EXTRA": "C집단은 서버 애플리케이션이 응답 전 400~1200ms 를 추가로 대기(time.sleep)한다. 정상 처리시간의 10배 이상이라 '느림'이 명확하고, 1초 안팎은 사용자가 지연을 체감하는 수준이다. 클라이언트 타임아웃(5초)보다 훨씬 작아 연결 실패가 아닌 '느린 성공'이 된다. 이는 네트워크 전송 지연이나 패킷 손실이 아니라 '서비스(애플리케이션) 처리 지연'이다.",
+    "INTER_TRIAL": "연결 사이 50~200ms 간격을 두어 각 연결을 독립된 실험 단위로 만든다(포트 재사용·겹침 방지).",
+    "CLIENT_TIMEOUT": "지연 최대값(1.2s)의 4배 이상. 지연 통신이 타임아웃으로 실패하지 않게 한다.",
+    "FAIL_METHOD": "B집단은 서비스가 실행되지 않은 CLOSED_PORT 로 connect() 한다. 운영체제가 RST 로 거부한다(Windows 는 거부 후 SYN 을 몇 번 더 재시도하는 특성이 있어 약 2초가 걸릴 수 있음).",
+    "DELAY_CONTROL": "지연 여부는 요청 내용으로 알리지 않고 실험 제어 코드가 서버의 모드 변수를 바꿔 결정한다. 따라서 정상/지연의 요청 바이트는 완전히 같다.",
+    "RANDOM_SEED": "난수 시드를 고정해 같은 설정으로 다시 실행하면 같은 지연값 순서가 나온다.",
+    "IFOREST_PARAMS": "과제 조건: n_estimators=100, random_state=42, contamination='auto'. 평가 결과를 본 뒤 바꾸지 않는다.",
+    "SUPPLEMENTARY_TRAIN_PERCENTILE": "contamination='auto' 는 점수 기준(offset=-0.5)을 원 논문 값으로 고정한다. 정상 통신이 거의 똑같은 모양이면 정상 점수들이 이 기준 근처에 몰려 정상도 많이 이상으로 판정될 수 있다(개발 환경 시험에서 관찰됨). 그래서 주 결과는 그대로 두고, 학습 데이터만으로 정한 임계값(학습 점수 하위 5%)을 '보조 결과'로 함께 보고한다. 평가 데이터를 보고 정한 값이 아니며 평가 라벨을 쓰지 않는다.",
+    "CAPTURE_TAIL_WAIT": "마지막 연결의 FIN/ACK 패킷이 캡처되기 전에 캡처가 끝나지 않도록 2초 대기.",
+    "FIELD_ip.src/ip.dst": "흐름이 127.0.0.1 끼리의 통신인지 기록·검증용. 모델 특징에는 쓰지 않는다.",
+    "FIELD_tcp.flags.push": "데이터를 실은 세그먼트를 Wireshark 에서 확인하기 쉽게 하려고 추가. 모델 특징에는 쓰지 않는다.",
+    "FEATURE_max_iat": "서비스 응답 지연은 '요청 후 응답까지 한 번의 긴 공백'으로 나타나므로, 평균 간격보다 최대 간격이 이를 더 직접 보여준다.",
+    "FEATURE_payload": "TCP 페이로드 관련 특징으로 총 페이로드 바이트, 페이로드가 있는 패킷 비율을 사용.",
+    "EXCLUDED_FROM_MODEL": "집단명, 정답 라벨, 실험 번호, tcp.stream 번호, IP, 포트, 서버 측 지연 설정값은 정답을 간접 노출하므로 모델 입력에서 제외. ack_rtt 평균과 서버 응답 대기시간은 트러블슈팅 규칙과 통계에만 사용."
+  },
+  "missing_value_rules": {
+    "tcp.flags.*": "빈 값/'False'/'0' → 0, 'True'/'1' → 1. 플래그 필드가 비어 있으면 해당 플래그가 없는 것으로 본다.",
+    "tcp.analysis.retransmission": "Wireshark 가 재전송으로 판단한 패킷에만 값이 있음. 비어 있으면 0(재전송 아님).",
+    "tcp.analysis.ack_rtt": "데이터를 확인(ACK)하는 패킷에만 값이 있음. 비어 있으면 NaN 으로 두고 평균에서 제외. 흐름 전체에 값이 없으면 mean_ack_rtt=NaN (모델 입력에는 사용하지 않음).",
+    "tcp.len": "비어 있으면 0 바이트.",
+    "std_pkt_len": "패킷이 1개뿐이면 표준편차 0.",
+    "mean_iat/max_iat": "패킷이 1개뿐이면 간격이 없으므로 0.",
+    "server_response_time": "요청/응답 페이로드가 모두 있어야 계산 가능. 연결 실패처럼 데이터가 없으면 NaN (트러블슈팅 참고용, 모델 입력 아님)."
+  }
+}

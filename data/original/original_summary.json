@@ -1,0 +1,85 @@
+{
+  "n_train": 100,
+  "n_eval": 150,
+  "accuracy": 0.8466666666666667,
+  "precision": 0.8130081300813008,
+  "recall": 1.0,
+  "f1": 0.8968609865470852,
+  "fpr": 0.46,
+  "confusion_matrix": {
+    "TN": 27,
+    "FP": 23,
+    "FN": 0,
+    "TP": 100,
+    "note": "행=실제(0 정상,1 장애), 열=예측(0 정상,1 이상)"
+  },
+  "detection_rate_by_fault": {
+    "B_fail": 1.0,
+    "C_delay": 1.0
+  },
+  "per_group": {
+    "A_normal": {
+      "n": 50,
+      "predicted_anomaly": 23,
+      "anomaly_rate": 0.46,
+      "mean_decision": -0.007040870266307269,
+      "std_decision": 0.05492619783458183,
+      "anomaly_rate_supplementary": 0.06
+    },
+    "B_fail": {
+      "n": 50,
+      "predicted_anomaly": 50,
+      "anomaly_rate": 1.0,
+      "mean_decision": -0.207916968642,
+      "std_decision": 5.551115123125783e-17,
+      "anomaly_rate_supplementary": 1.0
+    },
+    "C_delay": {
+      "n": 50,
+      "predicted_anomaly": 50,
+      "anomaly_rate": 1.0,
+      "mean_decision": -0.207916968642,
+      "std_decision": 5.551115123125783e-17,
+      "anomaly_rate_supplementary": 1.0
+    }
+  },
+  "train_self_anomaly_rate": 0.36,
+  "train_mean_decision": 0.008478385882686502,
+  "supplementary": {
+    "description": "보조 결과: 학습 데이터 decision 점수 하위 5% 를 임계값으로 사용 (평가 데이터 미사용)",
+    "threshold": -0.0870458527636953,
+    "train_self_anomaly_rate": 0.05,
+    "accuracy": 0.98,
+    "precision": 0.970873786407767,
+    "recall": 1.0,
+    "f1": 0.9852216748768473,
+    "fpr": 0.06,
+    "TN": 47,
+    "FP": 3,
+    "FN": 0,
+    "TP": 100
+  },
+  "positive_class": "B_fail + C_delay (장애=1)",
+  "negative_class": "A_normal (정상=0)",
+  "validation_all_trials_matched": true,
+  "model_params": {
+    "n_estimators": 100,
+    "random_state": 42,
+    "contamination": "auto"
+  },
+  "model_features": [
+    "pkt_count",
+    "mean_pkt_len",
+    "std_pkt_len",
+    "duration",
+    "mean_iat",
+    "max_iat",
+    "syn_ratio",
+    "ack_ratio",
+    "rst_ratio",
+    "fin_ratio",
+    "retrans_ratio",
+    "total_payload",
+    "payload_pkt_ratio"
+  ]
+}

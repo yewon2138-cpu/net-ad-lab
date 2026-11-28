@@ -1,0 +1,5 @@
+group,trials_in_log,flows_in_capture,matched,missing_in_capture,extra_flows_not_in_log,log_vs_packet_consistent,ok
+TRAIN,100,100,100,0,0,100,True
+A_normal,50,50,50,0,0,50,True
+B_fail,50,50,50,0,0,50,True
+C_delay,50,50,50,0,0,50,True
